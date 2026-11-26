@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consola del líder · Copiloto de Soporte</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<style>
+.layout{display:grid;grid-template-columns:1fr 420px;gap:16px;padding:16px 24px}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.strip{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);padding:10px 16px}
+.strip b{color:var(--ink);font-size:15px;margin-left:4px}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi .v{font-size:30px;font-weight:750;margin-top:2px;letter-spacing:-.02em}.kpi .l{font-weight:600;font-size:13px}.kpi .h{color:var(--muted);font-size:12px;margin-top:4px}
+.kpi.accent{border-color:#c7cbfd;background:linear-gradient(180deg,#fff, #f7f7ff)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.section-title h3{margin:0}.section-title .muted{font-size:12px}
+.side{position:sticky;top:76px;height:calc(100vh - 92px)}.side .card{height:100%;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.side .title{padding:12px 14px;border-bottom:1px solid var(--line)}
+.action{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.action:last-child{border:0}.k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px}
+.plan .name{font-weight:700}.plan .tag{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.risk{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.risk.alto{background:#fee4e2;color:var(--bad)}.risk.medio{background:#fef0c7;color:var(--warn)}.risk.bajo{background:#dcfae6;color:var(--ok)}
+.bar{height:8px;border-radius:99px;background:#eef0f4;overflow:hidden;min-width:70px}.bar i{display:block;height:100%}
+.quote{font-style:italic;color:#475467;font-size:12px}
+.scroll{max-height:320px;overflow:auto}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px;width:100%}
+.chartbox .src{font-size:10.5px;color:var(--muted);margin-top:4px;word-break:break-word}
+.msg.bot{max-width:96%}
+.zone{display:flex;gap:12px;align-items:center;margin:14px 0 -4px}.zone h2{margin:0;font-size:17px}.zone p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.zone .num{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.radar{display:flex;flex-wrap:wrap;gap:10px}.svc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:170px;flex:1}
+.svc .n{font-size:22px;font-weight:700}.svc.alert{border-color:#fda29b;background:#fef3f2}.svc .k2{font-size:12px;color:var(--muted)}
+.hero .kpi .ic{font-size:20px;float:right;opacity:.85}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;background:#fff}
+.tcard.alto{border-left:4px solid var(--bad)}.tcard.medio{border-left:4px solid var(--warn)}.tcard.bajo{border-left:4px solid var(--ok)}
+.tcard .top{display:flex;justify-content:space-between;align-items:center}.tcard .tag{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-top:8px}
+details summary{cursor:pointer}
+.feed .item{display:flex;gap:10px;padding:7px 6px;border-bottom:1px solid var(--line);font-size:13px;border-radius:8px;transition:background 1.5s}
+.feed .item.new{background:#fffaeb}.feed .ch{font-size:11px;font-weight:700;min-width:70px;color:var(--muted);text-transform:uppercase}
+.delta{font-size:12px;font-weight:700;margin-left:6px}.delta.up{color:var(--ok)}.delta.down{color:var(--bad)}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#12b76a;margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+@media(max-width:1250px){.layout{grid-template-columns:1fr}.side{position:static;height:680px}.hero{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top">
+  <div class="brand">Consola del líder de soporte<small>Lo que su herramienta ITSM no le dice · datos sintéticos de demo · <span id="leaders"></span></small></div>
+  <div class="toolbar">
+    <button class="btn" id="scan">🔎 Ejecutar monitoreo</button>
+    <button class="btn" id="mass">⚡ Simular incidente masivo</button>
+    <nav style="display:inline"><a href="/">Inicio</a><a href="/cliente">Cliente</a><a href="/docs">API</a></nav>
+  </div>
+</header>
+<div class="layout">
+  <div class="main">
+    <section class="card strip" id="strip"></section>
+    <section class="hero" id="hero"></section>
+
+    <div class="zone"><span class="num">1</span><div><h2>Ahora mismo</h2><p>Lo que está pasando y lo que espera su decisión. Se actualiza solo cada 10 segundos.</p></div></div>
+    <section class="row">
+      <div class="card"><div class="section-title"><h3><span class="live-dot"></span>Actividad en vivo</h3><span class="muted" id="updated"></span></div><div class="feed scroll" id="live"></div></div>
+      <div class="card"><div class="section-title"><h3>Acciones por aprobar</h3><span class="muted">la IA propone, usted decide</span></div><div class="scroll" id="pending"></div></div>
+    </section>
+    <section class="card"><div class="section-title"><h3>Radar de incidentes</h3><span class="muted">incidentes de las últimas 2 h frente a lo normal · 🔴 = posible incidente mayor</span></div><div class="radar" id="radar"></div></section>
+
+    <div class="zone"><span class="num">2</span><div><h2>Mi equipo</h2><p>Una tarjeta por analista: cómo está (desgaste) y qué debe reforzar, con quién aprender y qué runbook repasar.</p></div></div>
+    <section class="plans" id="team"></section>
+
+    <div class="zone"><span class="num">3</span><div><h2>Mis clientes</h2><p>Salud de 0 a 100 (NPS 30 % · SLA 25 % · reapertura 20 % · P1 15 % · CSAT 10 %): a quién llamar y por qué.</p></div></div>
+    <section class="card"><div class="scroll" id="health"></div></section>
+
+    <div class="zone"><span class="num">4</span><div><h2>Conocimiento</h2><p>Categorías donde el equipo no resuelve al primer contacto o se reabre mucho: runbooks a crear o mejorar.</p></div></div>
+    <section class="card"><div class="scroll" id="gaps"></div></section>
+
+    <div class="zone"><span class="num">5</span><div><h2>Trazabilidad</h2><p>Por qué decidió cada agente: ruta, asignación, consultas y aprobaciones.</p></div></div>
+    <details class="card"><summary><b>Ver auditoría de decisiones</b> <span class="muted">(últimas 25)</span></summary><div class="scroll" id="audit" style="margin-top:10px"></div></details>
+  </div>
+  <aside class="side"><div class="card chat">
+    <div class="title"><b>Agente Analista</b> <span class="muted">· mini informes y gráficas con datos de la base</span>
+      <button class="btn small" id="reset" style="float:right">Nueva</button></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="chips">
+      <span class="chip">Muéstrame en una gráfica el SLA incumplido por cliente este mes</span>
+      <span class="chip">¿Qué tickets debo atender ya para no incumplir SLA?</span>
+      <span class="chip">Prepárame el 1:1 con Paula Herrera</span>
+      <span class="chip">¿Por qué el Banco del Caribe tiene la salud más baja y qué hago?</span>
+      <span class="chip">Hazme un mini informe del mes con FCR, reapertura y el impacto de la IA</span>
+      <span class="chip">Redacta un comunicado para los clientes afectados por el último incidente mayor</span>
+    </div>
+    <form class="composer" id="form"><input id="input" placeholder="Pregunte lo que necesite…" autocomplete="off"><button class="btn primary">Enviar</button></form>
+  </div></aside>
+</div>
+<script src="/static/chat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const risk = r => `<span class="risk ${esc(r)}">${esc(r)}</span>`;
+const bar = (v, max=100) => { const c = v<65?"var(--bad)":(v<80?"var(--warn)":"var(--ok)"); return `<div class="bar"><i style="width:${Math.max(4,Math.min(100,v/max*100))}%;background:${c}"></i></div>`; };
+function table(rows, cols){
+  if(!rows || !rows.length) return '<p class="muted">Sin datos.</p>';
+  return "<table><tr>"+cols.map(c=>`<th>${c[0]}</th>`).join("")+"</tr>"+
+    rows.map(r=>"<tr>"+cols.map(c=>`<td>${c[2] ? c[2](r[c[1]], r) : esc(r[c[1]])}</td>`).join("")+"</tr>").join("")+"</table>";
+}
+const prev = {}, seen = new Set(); let firstLoad = true;
+const deltaShown = {};
+function delta(key, value, goodWhenUp=true, unit=""){
+  // muestra ▲/▼ durante 60 s cuando un indicador cambia respecto a la carga anterior
+  const v = parseFloat(value);
+  if (prev[key] !== undefined && !isNaN(v) && v !== prev[key]) deltaShown[key] = {d: +(v - prev[key]).toFixed(1), until: Date.now() + 60000};
+  if (!isNaN(v)) prev[key] = v;
+  const s = deltaShown[key];
+  if (!s || Date.now() > s.until) return "";
+  const good = (s.d > 0) === goodWhenUp;
+  return `<span class="delta ${good?'up':'down'}">${s.d>0?'▲ +':'▼ '}${s.d}${unit}</span>`;
+}
+function hero(label, value, hint, accent, d, ic){ return `<div class="card kpi ${accent?'accent':''}"><span class="ic">${ic||""}</span><div class="l">${label}</div><div class="v">${value ?? "–"}${d||""}</div><div class="h">${hint||""}</div></div>`; }
+
+async function load(){
+  const d = await (await fetch("/api/dashboard?days=30")).json();
+  const k = d.kpis, ai = d.ai;
+  $("strip").innerHTML = `<span>Referencia operativa 30 días (también en su ITSM):</span>
+    <span>FCR<b>${k.fcr_pct}%</b>${delta("fcr",k.fcr_pct,true,"%")}</span><span>Reapertura<b>${k.reapertura_pct}%</b>${delta("reap",k.reapertura_pct,false,"%")}</span>
+    <span>MTTR<b>${k.mttr_incidentes_h} h</b></span><span>SLA<b>${k.cumplimiento_sla_pct}%</b></span>
+    <span>Backlog<b>${k.backlog_abierto}</b>${delta("backlog",k.backlog_abierto,false)}</span><span class="muted">· el detalle se lo da el Agente Analista →</span>`;
+  $("hero").innerHTML = [
+    hero("NPS de clientes", d.nps.nps, `${d.nps.encuestas} encuestas · últimos 90 días`, true, "", "💬"),
+    hero("Clientes en riesgo", `${d.clients_at_risk} / ${d.health.length}`, "salud menor a 65 · ver zona 3", true, delta("risk",d.clients_at_risk,false), "🏦"),
+    hero("Analistas con señales de desgaste", `${d.people_at_risk} / ${d.wellbeing.length}`, "carga, P1/P2, volumen o CSAT · ver zona 2", true, delta("burn",d.people_at_risk,false), "🧘"),
+    hero("Horas ahorradas por la IA", ai.horas_ahorradas+" h", `${ai.resueltos_por_ia} casos resueltos sin analista · 14 días`, true, delta("ai",ai.horas_ahorradas,true," h"), "🤖"),
+  ].join("");
+  const ICON = {creado:"🆕", asignacion:"👤", reabierto:"🔁", calificacion:"⭐", vinculado:"🔗", actualizacion:"✏️"};
+  $("updated").textContent = "actualizado " + String(d.generated_at).slice(11);
+  $("leaders").textContent = d.leaders.length ? "📲 Alertas por Telegram a: " + d.leaders.map(l=>l.name).join(", ") : "📲 Ningún líder conectado por Telegram (/lider CLAVE)";
+  $("live").innerHTML = d.live.map(e => {
+    const isNew = !firstLoad && !seen.has(e.id); seen.add(e.id);
+    const who = e.actor === "rag" ? "Agente RAG" : e.actor === "agente_mesa_ayuda" || e.actor === "triage" ? "Agente Triage" : e.actor === "motor_asignacion" ? "Motor de asignación" : e.actor;
+    return `<div class="item ${isNew?'new':''}"><span class="ch">${esc(e.channel)}</span><div><b>${ICON[e.event]||"•"} ${esc(e.number)}</b> ${esc(e.client||"")} <span class="pill ${esc(e.priority)}">${esc(e.priority)}</span>
+      <div class="muted">${esc(String(e.ts).slice(11))} · ${esc(who)} · ${esc(String(e.detail).slice(0,140))}</div></div></div>`;
+  }).join("") || '<p class="muted">Sin actividad.</p>';
+  firstLoad = false;
+  $("pending").innerHTML = d.pending.length ? d.pending.map(a=>`<div class="action"><div><div class="k">${esc(a.kind.replaceAll("_"," "))} · #${a.id} · ${esc(a.ts)}</div>${esc(a.title)}</div>
+     <div style="white-space:nowrap"><button class="btn small ok" onclick="decide(${a.id},'approve')">Aprobar</button> <button class="btn small" onclick="decide(${a.id},'reject')">Rechazar</button></div></div>`).join("")
+     : '<p class="muted">Nada pendiente. Pruebe «Ejecutar monitoreo» o «Simular incidente masivo».</p>';
+  const done = d.decided.filter(a=>a.status!=="pendiente").slice(0,2);
+  if(done.length) $("pending").innerHTML += '<p class="muted" style="margin:10px 0 0">Últimas decisiones: '+done.map(a=>`#${a.id} ${esc(a.status)} → ${esc(a.result)}`).join(" · ")+"</p>";
+  $("radar").innerHTML = d.radar.map(r=>`<div class="svc ${r.alerta?'alert':''}"><div class="k2">${r.alerta?'🔴':'🟢'} ${esc(r.servicio)}</div>
+      <div class="n">${r.ultimas_2h} <span class="k2">en 2 h</span></div><div class="k2">${r.alerta ? `<b style="color:var(--bad)">${r.veces_lo_normal}× lo normal</b>` : "dentro de lo normal"} · ${r.ultimas_24h} en 24 h</div></div>`).join("");
+  $("health").innerHTML = table(d.health,[["Cliente","cliente",(v,r)=>`<b>${esc(v)}</b><br><span class="muted">${esc(r.nivel)}</span>`],["Salud","salud",(v)=>`<b>${v}</b> ${bar(v)}`],["Riesgo","riesgo",risk],["NPS","nps"],["SLA","sla_pct",v=>v+"%"],["P1","p1"],["Por qué","porque"],["Voz del cliente","voz_del_cliente",v=>v?`<span class="quote">“${esc(v)}”</span>`:""]]);
+  const plan = Object.fromEntries(d.plans.map(p=>[p.analista,p]));
+  $("team").innerHTML = d.wellbeing.map(w => { const p = plan[w.analista] || {};
+    return `<div class="tcard ${esc(w.riesgo)}"><div class="top"><b>${esc(w.analista)} <span class="muted">${esc(p.nivel||"")}</span></b><span class="risk ${esc(w.riesgo)}">desgaste ${esc(w.riesgo)}</span></div>
+      <div class="muted">${p.resueltos!==undefined ? `Reapertura ${p.reapertura_pct}% (equipo ${p.equipo_reapertura_pct}%) · FCR ${p.fcr_pct}% · ` : ""}carga ${w.carga} pts</div>
+      ${w.senales.length ? `<div class="tag">Señales</div>${esc(w.senales.join(" · "))}` : ""}
+      ${p.a_mejorar ? `<div class="tag">A reforzar</div><b>${esc(p.a_mejorar.categoria)}</b>: ${esc(p.a_mejorar.porque)}<div class="tag">Aprender con</div>${esc(p.a_mejorar.mentor||"—")}<div class="tag">Runbook</div>${esc(p.a_mejorar.runbook)}` : (p.analista ? '<div class="tag">A reforzar</div>Sin brechas relevantes 👏' : "")}
+      ${p.fortaleza ? `<div class="tag">Fortaleza</div>${esc(p.fortaleza)}` : ""}</div>`; }).join("");
+  $("gaps").innerHTML = table(d.gaps,[["Categoría","categoria",(v,r)=>`<b>${esc(v)}</b><br><span class="muted">${esc(r.servicio)} · ${r.tickets} tickets</span>`],["Problema","problema"],["Acción","accion",v=>`<b>${esc(v)}</b>`]]);
+  $("audit").innerHTML = table(d.audit,[["Hora","ts",v=>esc(String(v).slice(11))],["Agente","agent"],["Acción","action"],["Detalle","detail",v=>`<span class="muted">${esc(String(v).slice(0,160))}</span>`]]);
+}
+async function decide(id, decision){
+  const r = await (await fetch(`/api/actions/${id}/${decision}`,{method:"POST"})).json();
+  note(r.result || r.error); load();
+}
+function note(t){ const m=document.createElement("div"); m.className="msg bot"; m.innerHTML="✅ "+esc(t); $("msgs").appendChild(m); $("msgs").scrollTop=1e9; }
+$("scan").onclick = async () => { const r = await (await fetch("/api/monitor/scan",{method:"POST"})).json(); note(`Monitoreo: ${r.proposals.length} acciones propuestas · ${r.sla_at_risk} tickets en riesgo de SLA`); load(); };
+$("mass").onclick = async () => { const r = await (await fetch("/api/demo/mass-incident",{method:"POST"})).json(); note(`Simulación: ${r.created.join(", ")} creados. ${r.alert ? "El radar y el monitor detectaron un posible incidente mayor: revise las acciones pendientes." : ""}`); load(); };
+window.onChatReply = load;
+makeChat({role:"lider", box:$("msgs"), input:$("input"), form:$("form"), chips:[...document.querySelectorAll(".chip")], resetBtn:$("reset"),
+  hello:"Hola, te habla el **Agente Analista**, tu copiloto como líder de soporte. Puedo darte un mini informe de la operación, preparar un 1:1, explicarte por qué un cliente está en riesgo o graficar lo que necesites. Toda cifra sale de la base y cada gráfica muestra su fuente.\n\n¿En qué quieres que trabajemos hoy?"});
+load(); setInterval(load, 10000);
+</script>
+</body></html>

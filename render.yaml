@@ -1,0 +1,30 @@
+# Configuración de Render (Blueprint). Render lee este archivo al crear el servicio desde GitHub.
+services:
+  - type: web
+    name: copiloto-soporte
+    runtime: python
+    plan: starter            # el plan gratuito se "duerme" y el bot tardaría ~1 min en responder
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: OPENAI_API_KEY
+        sync: false          # se escribe a mano en el panel de Render (secreto)
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: LEADER_ACCESS_CODE
+        value: LIDER2026
+      - key: LEADER_NAME
+        value: Oscar Sanabria
+      - key: MAX_LLM_CALLS_PER_DAY
+        value: "600"

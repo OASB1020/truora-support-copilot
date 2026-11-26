@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de cliente · Copiloto de Soporte</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<style>
+main{max-width:1100px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:1fr 320px;gap:16px}
+.phone{height:calc(100vh - 120px);min-height:520px;padding:0;overflow:hidden}
+.phone .head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#fff}
+.msgs{background:#f3f4f8}
+aside .card{margin-bottom:12px}aside ol{padding-left:18px;margin:0}aside li{margin-bottom:6px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="brand">Simulador de cliente<small>Representa el canal Telegram / WhatsApp</small></div>
+<nav><a href="/">Inicio</a><a href="/lider">Consola del líder</a><a href="/docs">API</a></nav></header>
+<main>
+  <section class="card phone chat">
+    <div class="head"><b>Soporte · Asistente</b><button class="btn small" id="reset">Nueva conversación</button></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="chips">
+      <span class="chip" data-text="Hola, soy Marta del Banco Andino">1 · Presentarse (Banco Andino)</span>
+      <span class="chip" data-text="Desde ayer nuestra integración nos rechaza todas las validaciones y dice no autorizado">2 · Error de la API</span>
+      <span class="chip" data-text="Listo, ya generé la key nueva y funciona">3 · Confirmar solución</span>
+      <span class="chip" data-text="Necesito dar de alta a un usuario nuevo en la plataforma para el área de riesgo">Requerimiento</span>
+      <span class="chip" data-text="Usuarios reales salen rechazados porque dicen que el rostro no coincide con la cédula, ya van 40 casos hoy">Falso rechazo facial</span>
+      <span class="chip" data-text="¿Cómo van mis casos abiertos?">Estado de mis casos</span>
+    </div>
+    <form class="composer" id="form"><input id="input" placeholder="Escribe como lo haría un cliente…" autocomplete="off"><button class="btn primary">Enviar</button></form>
+  </section>
+  <aside>
+    <div class="card"><h3>Cómo probar</h3><ol class="muted">
+      <li>Preséntate con tu nombre y una empresa: Banco Andino, Banco del Caribe, NeoBanco Nova, FinPlus, Credi Rápido, PayLatam, Seguros Horizonte o Cooperativa Futuro.</li>
+      <li>Cuenta el problema con tus palabras. No necesitas saber si es incidente o requerimiento.</li>
+      <li>Mira en la <a href="/lider">consola del líder</a> cómo aparece el caso, a quién se asignó y por qué.</li></ol></div>
+    <div class="card" id="tg" style="display:none"><h3>También en Telegram</h3><p class="muted">Escríbele al bot: <a id="tglink" target="_blank"></a></p></div>
+    <div class="card"><h3>Qué pasa por dentro</h3><p class="muted">El <b>Orquestador</b> detecta la intención. Un problema va primero al <b>Agente RAG</b>, que revisa la telemetría de tu cuenta y los runbooks para resolverlo en el primer contacto. Si no se puede, el <b>Agente Triage</b> crea el caso con prioridad ITIL y lo asigna por skill, turno y carga.</p></div>
+  </aside>
+</main>
+<script src="/static/chat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+makeChat({role:"cliente", box:$("msgs"), input:$("input"), form:$("form"), chips:[...document.querySelectorAll(".chip")], resetBtn:$("reset"),
+  hello:"👋 ¡Hola! Te saluda la **Mesa de Ayuda de Soporte**. Estoy aquí para ayudarte con la validación de identidad, la firma electrónica, WhatsApp o tu integración por API.\n\nPara empezar, ¿me cuentas tu nombre y la empresa desde la que nos escribes?"});
+fetch("/health").then(r=>r.json()).then(h=>{ if(h.bot){ $("tg").style.display="block"; $("tglink").href="https://t.me/"+h.bot; $("tglink").textContent="@"+h.bot; }});
+</script>
+</body></html>

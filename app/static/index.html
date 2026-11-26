@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copiloto de Soporte Agéntico · demo</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+.hero{max-width:1040px;margin:40px auto 10px;padding:0 20px}.hero h1{font-size:34px;margin:0 0 8px;letter-spacing:-.02em}
+.hero p{font-size:16px;color:var(--muted);max-width:760px}
+.grid{max-width:1040px;margin:20px auto;padding:0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.go{display:block;padding:18px}.go b{font-size:16px}.go:hover{border-color:var(--brand);text-decoration:none}
+.flow{max-width:1040px;margin:10px auto 40px;padding:0 20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.steps .card{font-size:13px}
+.tag{font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:860px){.grid,.steps{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="brand">Copiloto de Soporte Agéntico<small>Prueba técnica · Oscar Sanabria</small></div>
+<nav><a href="/cliente">Cliente</a><a href="/lider">Líder</a><a href="/docs">API</a></nav></header>
+<section class="hero">
+  <h1>El cliente conversa; los agentes clasifican, resuelven y miden.</h1>
+  <p>Sistema multiagente para un líder de soporte técnico de una plataforma de identidad digital (validación facial y de documentos,
+  firma electrónica, background checks, WhatsApp). El cliente escribe en lenguaje natural por Telegram, sin saber si es un incidente
+  o un requerimiento, y el sistema lo resuelve en el primer contacto o crea el caso y lo asigna. El líder ve sus KPIs y aprueba las acciones críticas.</p>
+</section>
+<section class="grid">
+  <a class="card go" href="/cliente"><span class="tag">Entrada 1</span><br><b>Probar como cliente →</b><p class="muted">Simulador web del canal Telegram/WhatsApp<span id="tg"></span>.</p></a>
+  <a class="card go" href="/lider"><span class="tag">Salidas</span><br><b>Consola del líder →</b><p class="muted">KPIs (FCR, reapertura, MTTR, SLA), equipo, aprobaciones y chat con el Agente Analista.</p></a>
+  <a class="card go" href="/docs"><span class="tag">Entrada 2</span><br><b>API tipo ServiceNow →</b><p class="muted">Base simulada consultable por API: <code>/api/now/table/incident</code>.</p></a>
+</section>
+<section class="flow"><h3>Cómo funciona</h3><div class="steps">
+  <div class="card"><span class="tag">Orquestador</span><p>Clasifica la intención de cada mensaje con salida estructurada y decide qué agente atiende.</p></div>
+  <div class="card"><span class="tag">Agente 2 · RAG</span><p>Revisa la telemetría de la integración del cliente y los runbooks; da los pasos y busca resolver en el primer contacto.</p></div>
+  <div class="card"><span class="tag">Agente 1 · Triage</span><p>Incidente o requerimiento, prioridad ITIL (impacto × urgencia), SLA y asignación por skill, turno y carga.</p></div>
+  <div class="card"><span class="tag">Agente 3 · Analista</span><p>Responde al líder con datos, detecta incidentes masivos y problemas recurrentes, y propone acciones.</p></div>
+</div><p class="muted">Stack: Python · LangGraph · OpenAI · FastAPI · SQLite · scikit-learn (RAG TF-IDF) · Telegram Bot API. Todos los clientes, analistas y tickets son ficticios.</p></section>
+<script>fetch("/health").then(r=>r.json()).then(h=>{ if(h.bot){ document.getElementById("tg").innerHTML=' · o en Telegram: <b>@'+h.bot+'</b>'; }});</script>
+</body></html>
