@@ -19,7 +19,10 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 # Telegram
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "cambia-este-secreto")
+# Telegram solo acepta A-Z a-z 0-9 _ - en el secreto del webhook: se normaliza con un hash (siempre válido)
+import hashlib as _hashlib
+TELEGRAM_WEBHOOK_SECRET = _hashlib.sha256(
+    os.getenv("TELEGRAM_WEBHOOK_SECRET", "cambia-este-secreto").encode()).hexdigest()
 TELEGRAM_BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "")  # sin @, para el link de la landing
 LEADER_TELEGRAM_CHAT_ID = os.getenv("LEADER_TELEGRAM_CHAT_ID", "")  # opcional: líder fijo que siempre recibe alertas
 LEADER_ACCESS_CODE = os.getenv("LEADER_ACCESS_CODE", "LIDER2026")      # clave del modo líder en Telegram

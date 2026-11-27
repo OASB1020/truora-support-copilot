@@ -143,3 +143,8 @@ Registro paso a paso de lo que se construyó con Claude Code, por qué y cómo s
 - **Causa encontrada en la auditoría:** el orquestador clasificaba "2, tardaron en entenderme" como saludo y lo enviaba a Triage, que no tenía la herramienta de calificar. Corrección: intención nueva `calificacion` → RAG, y Triage también tiene `registrar_calificacion`.
 - **Consistencia:** el RAG a veces no consultaba la telemetría. Ahora la telemetría de la cuenta del cliente va siempre en su contexto; además recibe el catálogo para registrar la categoría exacta.
 - **Monitoreo automático (`monitor.start_background_monitor`, cada 5 min):** revisa SLA, problemas recurrentes e incidentes masivos y envía al líder UN resumen con botón "Ver y decidir". Cada acción se avisa una sola vez (columna `notified`). Corre en el servidor y en el modo polling local.
+
+## Paso 14d · Publicación en Render: webhook de Telegram y chat del líder
+- **Bot sin respuesta en Render:** Telegram solo acepta `A-Z a-z 0-9 _ -` en el secreto del webhook; el valor generado por Render podía traer otros símbolos y el registro fallaba. Ahora el secreto se normaliza con SHA-256 (siempre válido). Si Telegram rechaza el webhook, queda en el log.
+- **Diagnóstico:** `GET /api/telegram/status` (URL registrada, errores, mensajes en cola) y `POST /api/telegram/register` (con `X-Admin-Token`) para volver a registrarlo.
+- **Chat del líder:** sugerencias en una sola fila desplazable que se ocultan tras la primera pregunta (botón 💡); panel más ancho y tablas con desplazamiento horizontal.

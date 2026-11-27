@@ -21,5 +21,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .msg.bot table{font-size:12px}.msg.typing{color:var(--muted);font-style:italic}
 .composer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
 .composer input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:#fafbff}
-.chip{border:1px solid #d0d5fd;background:var(--brand-soft);color:#3538cd;border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer}
+.chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:#fafbff;scrollbar-width:thin}
+.chips.hidden{display:none}
+.chip{border:1px solid #d0d5fd;background:var(--brand-soft);color:#3538cd;border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap;flex:none}
+.chips-toggle{border:0;background:none;color:var(--brand);font-size:12px;cursor:pointer;padding:4px 10px;text-align:left;border-top:1px solid var(--line);background:#fafbff}
+.msg.bot{overflow-x:auto}.msg table{font-size:12px;border-collapse:collapse}.msg th,.msg td{padding:4px 6px;white-space:nowrap}

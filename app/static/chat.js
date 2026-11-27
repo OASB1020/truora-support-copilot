@@ -23,8 +23,20 @@ function makeChat({role, box, input, form, chips, resetBtn, hello}){
     box.scrollTop = box.scrollHeight;
     if (window.onChatReply) window.onChatReply();
   }
-  form.addEventListener("submit", e => { e.preventDefault(); send(input.value); });
-  (chips||[]).forEach(c => c.addEventListener("click", () => send(c.dataset.text || c.textContent)));
+  // sugerencias: una fila desplazable que se oculta tras la primera pregunta (botón 💡 para volver a verlas)
+  const chipBox = (chips && chips.length) ? chips[0].parentElement : null;
+  let toggle = null;
+  if (chipBox) {
+    toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "chips-toggle";
+    toggle.textContent = "💡 Ver sugerencias"; toggle.style.display = "none";
+    chipBox.parentElement.insertBefore(toggle, chipBox);
+    toggle.addEventListener("click", () => { const h = chipBox.classList.toggle("hidden");
+      toggle.textContent = h ? "💡 Ver sugerencias" : "✕ Ocultar sugerencias"; });
+  }
+  const collapseChips = () => { if (chipBox && !chipBox.classList.contains("hidden")) {
+    chipBox.classList.add("hidden"); toggle.style.display = "block"; toggle.textContent = "💡 Ver sugerencias"; } };
+  form.addEventListener("submit", e => { e.preventDefault(); collapseChips(); send(input.value); });
+  (chips||[]).forEach(c => c.addEventListener("click", () => { collapseChips(); send(c.dataset.text || c.textContent); }));
   if(resetBtn) resetBtn.addEventListener("click", async () => {
     await fetch("/api/chat/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:sid,message:"reset",role})});
     sessionStorage.removeItem(key); location.reload();

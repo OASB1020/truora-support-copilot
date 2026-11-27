@@ -218,5 +218,20 @@ def set_webhook() -> str:
     r = httpx.post(f"https://api.telegram.org/bot{config.TELEGRAM_BOT_TOKEN}/setWebhook",
                    json={"url": f"{config.PUBLIC_URL.rstrip('/')}/telegram/webhook",
                          "secret_token": config.TELEGRAM_WEBHOOK_SECRET,
-                         "allowed_updates": ["message", "edited_message", "callback_query"]}, timeout=15)
+                         "allowed_updates": ["message", "edited_message", "callback_query"],
+                         "drop_pending_updates": True}, timeout=15)
+    if '"ok":true' not in r.text.replace(" ", ""):
+        log.error("Telegram rechazó el webhook: %s", r.text)
     return r.text
+
+
+def webhook_info() -> dict:
+    """Estado del webhook según Telegram (sin exponer el token): URL, errores y mensajes en cola."""
+    if not config.TELEGRAM_BOT_TOKEN:
+        return {"configurado": False}
+    import httpx
+    info = httpx.get(f"https://api.telegram.org/bot{config.TELEGRAM_BOT_TOKEN}/getWebhookInfo", timeout=15).json()
+    res = info.get("result", {})
+    return {"url": res.get("url"), "esperada": f"{config.PUBLIC_URL.rstrip('/')}/telegram/webhook",
+            "mensajes_en_cola": res.get("pending_update_count"), "ultimo_error": res.get("last_error_message"),
+            "fecha_ultimo_error": res.get("last_error_date")}

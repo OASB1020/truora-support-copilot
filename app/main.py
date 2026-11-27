@@ -66,6 +66,20 @@ def health():
             "telegram_configurado": bool(config.TELEGRAM_BOT_TOKEN), "bot": config.TELEGRAM_BOT_USERNAME}
 
 
+@app.get("/api/telegram/status", tags=["sistema"])
+def telegram_status():
+    """Diagnóstico del bot: ¿Telegram tiene registrada la URL correcta? ¿hay errores?"""
+    return telegram_bot.webhook_info()
+
+
+@app.post("/api/telegram/register", tags=["sistema"])
+def telegram_register(x_admin_token: str = Header(default="")):
+    """Vuelve a registrar el webhook (por ejemplo, si se usó el bot en modo local)."""
+    if x_admin_token != config.ADMIN_TOKEN:
+        raise HTTPException(401, "Token de administrador inválido")
+    return {"respuesta": telegram_bot.set_webhook()}
+
+
 # ------------------------------------------------------------------ chat web
 class ChatIn(BaseModel):
     session_id: str = Field(min_length=4, max_length=64)
